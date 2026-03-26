@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: msme-postgres
+    environment:
+      POSTGRES_DB: msme_credit
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  backend:
+    build:
+      context: ./backend
+    container_name: msme-backend
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/msme_credit
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: postgres
+      APP_JWT_SECRET: bXNtZS1jcmVkaXQtcGxhdGZvcm0tc2VjcmV0LWtleS1mb3ItY29tcG9zZS1ydW4tMTIzNDU2Nzg5MA==
+    ports:
+      - "8080:8080"
+    depends_on:
+      - postgres
+
+  frontend:
+    build:
+      context: ./frontend
+    container_name: msme-frontend
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
